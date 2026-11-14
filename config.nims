@@ -1,6 +1,7 @@
 #!fmt: off
 
 import std/[os, strformat]
+import "tools/uf2/uf2conv.nims"
 
 mode = ScriptMode.Verbose
 
@@ -121,8 +122,7 @@ proc buildProject() =
   writeFile(buildPath & "-objdump.txt", objdumpOutput.output)
   echo "Objdump output written to " & buildPath & "-objdump.txt"
 
-  exec "python3 tools/uf2/uf2conv.py --base 0x26000 --family NRF52840 " &
-       buildPath & ".bin --output " & buildPath & ".uf2 --convert"
+  binToUf2(buildPath & ".bin", buildPath & ".uf2", 0x26000, "NRF52840")
 
 task build, "Build the project (debug by default)":
   try:
@@ -142,7 +142,10 @@ task load, "Load UF2 file to the device":
   let uf2Path = binDir / entryModule & ".uf2"
   if not fileExists(uf2Path):
     quit("UF2 file not found. Please build the project first.")
-  exec "python3 tools/uf2/uf2conv.py --deploy " & uf2Path
+  try:
+    deployUf2(uf2Path)
+  except OSError as e:
+    quit(e.msg)
 
 task gendot, "Generate DOT file from module dependencies":
   exec "nim genDepend " & buildPathFlags() & buildDefines() & srcDir / entryModule & ".nim"
@@ -152,6 +155,3 @@ task gendot, "Generate DOT file from module dependencies":
 when withDir(thisDir(), system.fileExists("nimble.paths")):
   include "nimble.paths"
 # end Nimble config
-
-
-
