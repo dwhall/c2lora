@@ -252,8 +252,17 @@ proc main() =
   if not convertOnly:
     flash(outBuf, haveOutput = output.len > 0)
 
+proc isRunAsScript(): bool =
+  ## Nim also runs this file as the config script when compiling the
+  ## neighbouring uf2conv.nim (a project's <name>.nims), with isMainModule
+  ## true; act only when the command line names this script
+  for param in commandLineParams():
+    if param.extractFilename == "uf2conv.nims":
+      return true
+
 when isMainModule:
-  try:
-    main()
-  except CatchableError as e:
-    quit(e.msg)
+  if isRunAsScript():
+    try:
+      main()
+    except CatchableError as e:
+      quit(e.msg)
