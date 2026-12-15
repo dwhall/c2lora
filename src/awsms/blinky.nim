@@ -5,7 +5,7 @@
 
 import bsp/led
 import proj/[proj, proj_timers]
-import krnl_intf/[actr, awsm, effects, signal, syscall]
+import krnl_intf/[awsm, syscall]
 
 var blinky: Awsm
 
