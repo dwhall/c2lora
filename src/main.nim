@@ -1,12 +1,11 @@
 ## Copyright 2025 Dean Hall, see LICENSE for details
 ##
 
-import bsp/led
 import plat/[boot, debug_rtt, plat, reset]
 import plat/nrf52/timer_nrf52
 import proj/[hard_fault, proj, proj_timers]
 import krnl_impl/[krnl, syscall, systimer]
-import apps/[heartbeat, tailchain, pingpong]
+import awsms/blinky
 
 var
   k: Krnl
@@ -29,17 +28,8 @@ proc main() {.noreturn.} =
   init()
   switchToRamVectorTable()
   mainSysTimer(addr sysTmr, rtc1Timer, projTimerDeclList, projTimerPrescaler)
-  when false:
-    # show heartbeat and run pingpong
-    mainHeartbeat(3, Led2Blue)
-    mainPingPong(1, Led1Green)
-  else:
-    # compare pingpong and tailchain
-    mainPingPong(3, Led2Blue)
-    mainTailChain(1, Led1Green)
-  # TODO: mainKrnl()?
-  exitPrivilegedMode()
-  # TODO: send SigSysInit* to all registered Actrs after exiting privileged mode
+  mainAwsmBlinky(3)
+  mainKrnl() # last: drops privilege and sends SigSysInit to every actr
   proj.lowPowerRunForever()
 
 when isMainModule:
