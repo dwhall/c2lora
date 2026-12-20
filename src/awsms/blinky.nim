@@ -11,11 +11,11 @@ var blinky: Awsm
 
 func stGreening(
   self: var Awsm, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].}
+): HandlerReturn {.forbids: [PrivilegedModeEffect].}
 
 proc stInitializing(
     self: var Awsm, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   ## Initial state: the krnl's SigSysInit runs this once at startup
   case sig
   of SigSysInit:
@@ -28,7 +28,7 @@ proc stInitializing(
 
 func stBluing(
     self: var Awsm, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysEntry:
     setLed(Led2Blue, true)
@@ -43,7 +43,7 @@ func stBluing(
 
 func stGreening(
     self: var Awsm, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysEntry:
     setLed(Led1Green, true)

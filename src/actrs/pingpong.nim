@@ -19,7 +19,7 @@ var
 
 proc pingHandler(
     self: var Actr, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysHeartbeat:
     setLed(pingPongLed, true)
@@ -30,7 +30,7 @@ proc pingHandler(
 
 proc pongHandler(
     self: var Actr, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigPing:
     setLed(pingPongLed, false)

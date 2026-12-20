@@ -15,7 +15,7 @@ var heartbeat: HeartbeatActr
 
 proc heartbeatHandler(
     self: var HeartbeatActr, sig: Signal, val: EventValue
-): HandlerReturn {.nimcall, forbids: [PrivilegedModeEffect].} =
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysHeartbeat:
     setLed(self.ledToBlink, self.ledState)
