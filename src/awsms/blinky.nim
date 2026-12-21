@@ -57,5 +57,5 @@ func stGreening(
     returnSuper(self, top)
 
 proc mainAwsmBlinky*(priority: ActrPriority) =
-  initAwsm(blinky, 4, priority, stInitializing)
+  initAwsm(blinky, "c2lora.demo.blinky", 4, priority, stInitializing)
   syscallRegisterActr(addr blinky)

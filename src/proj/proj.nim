@@ -18,6 +18,12 @@ proc lowPowerRunForever*() {.noreturn.} =
   while true:
     WFI()
 
+func msgPoolCnfg*(): array[2, tuple[blockSz, blockCnt: int]] {.compileTime.} =
+  ## KRNL's message pools, smallest blocks first.
+  ## Every blockSz is a multiple of 8.  Each pool needs about as many blocks
+  ## as the event queues that may hold its messages, plus those being built.
+  [(blockSz: 16, blockCnt: 8), (blockSz: 64, blockCnt: 4)]
+
 func namespaceIgnoreCase*(): bool {.compileTime.} =
   ## Returns true if the project wants to ignore case in namespace hashing
   true
