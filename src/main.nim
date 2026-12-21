@@ -5,7 +5,7 @@ import plat/[boot, debug_rtt, plat, reset]
 import plat/nrf52/timer_nrf52
 import proj/[hard_fault, proj, proj_timers]
 import krnl_impl/[krnl, syscall, systimer]
-import awsms/blinky
+import awsms/[blinky, led_awsm]
 
 var
   k: Krnl
@@ -29,6 +29,7 @@ proc main() {.noreturn.} =
   switchToRamVectorTable()
   mainSysTimer(addr sysTmr, rtc1Timer, projTimerDeclList, projTimerPrescaler)
   mainAwsmBlinky(3)
+  mainAwsmLed(4)
   mainKrnl() # last: drops privilege and sends SigSysInit to every actr
   proj.lowPowerRunForever()
 

@@ -1,15 +1,17 @@
 ## Copyright 2026 Dean Hall See LICENSE for details
 ##
 ## The Blinky Awsm toggles between the two LEDs when it receives the heartbeat event.
+## It asks the LED Awsm to set each LED by sending it a message.
 ##
 
 import bsp/led
 import proj/[proj, proj_timers]
 import krnl_intf/[awsm, syscall]
+import led_intf
 
 var blinky: Awsm
 
-func stGreening(
+proc stGreening(
   self: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].}
 
@@ -19,37 +21,35 @@ proc stInitializing(
   ## Initial state: the krnl's SigSysInit runs this once at startup
   case sig
   of SigSysInit:
-    initLed(Led2Blue)
-    initLed(Led1Green)
     syscallSubscribe(addr blinky, SigSysHeartbeat)
     returnTransitioned(self, stGreening)
   else:
     returnSuper(self, top)
 
-func stBluing(
+proc stBluing(
     self: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysEntry:
-    setLed(Led2Blue, true)
+    sendMsgSetLed(Led2Blue, true)
     RetHandled
   of SigSysExit:
-    setLed(Led2Blue, false)
+    sendMsgSetLed(Led2Blue, false)
     RetHandled
   of SigSysHeartbeat:
     returnTransitioned(self, stGreening)
   else:
     returnSuper(self, top)
 
-func stGreening(
+proc stGreening(
     self: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysEntry:
-    setLed(Led1Green, true)
+    sendMsgSetLed(Led1Green, true)
     RetHandled
   of SigSysExit:
-    setLed(Led1Green, false)
+    sendMsgSetLed(Led1Green, false)
     RetHandled
   of SigSysHeartbeat:
     returnTransitioned(self, stBluing)
