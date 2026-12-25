@@ -9,7 +9,7 @@ Codec 2 over LoRa, written in Nim.
 ## Requirements
 
 * git 2.51 or later
-* [Nim 2.2.0](https://nim-lang.org/install.html) or later
+* [Nim 2.4.0](https://nim-lang.org/install.html) or later
 * an `arm-none-eabi-gcc` toolchain such as [ARM GNU Toolchain Version 14.3.Rel1](https://developer.arm.com/downloads/-/arm-gnu-toolchain-downloads)
 
 ## Building

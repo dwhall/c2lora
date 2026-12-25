@@ -4,8 +4,11 @@
 import plat/[boot, debug_rtt, plat, reset]
 import plat/nrf52/timer_nrf52
 import proj/[hard_fault, proj, proj_timers]
-import krnl_impl/[krnl, syscall, systimer]
-import awsms/[blinky, led_awsm]
+import krnl_impl/[dataplane, krnl, syscall, systimer]
+import awsms/[blinky, led_awsm, rng_awsm]
+
+# After every import: sizes the pool from every data item declared so far
+declareDataPool()
 
 var
   k: Krnl
@@ -30,6 +33,7 @@ proc main() {.noreturn.} =
   mainSysTimer(addr sysTmr, rtc1Timer, projTimerDeclList, projTimerPrescaler)
   mainAwsmBlinky(3)
   mainAwsmLed(4)
+  mainAwsmRng(2)
   mainKrnl() # last: drops privilege and sends SigSysInit to every actr
   proj.lowPowerRunForever()
 

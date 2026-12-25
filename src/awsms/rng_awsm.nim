@@ -1,0 +1,82 @@
+## Copyright 2026 Dean Hall See LICENSE for details
+##
+## The RNG Awsm takes a random byte from the nRF52840's RNG on every heartbeat
+## and publishes it as data (see rng_intf).
+## To show the subscriber's side, it also subscribes to its own item and
+## prints each update over RTT (debug builds only).  A byte that repeats the
+## last one changes nothing, so it is not printed.
+##
+
+import nrf52840/rng
+import plat/debug_rtt
+import proj/[proj, proj_timers]
+import krnl_intf/[awsm, dataplane, syscall]
+import rng_intf
+
+const
+  ## A byte takes well under a millisecond; give up long after that
+  rngSpinLimit = 100_000
+
+var
+  rngAwsm: Awsm
+  rngPub: Option[DataPublisher[uint8]]
+
+proc takeRandomByte(): Option[uint8] =
+  ## A byte from the RNG, or none if it didn't produce one in time
+  RNG.EVENTS_VALRDY.write(0)
+  RNG.TASKS_START.TASKS_START(1)
+  for _ in 1 .. rngSpinLimit:
+    if RNG.EVENTS_VALRDY.read().uint32 != 0:
+      result = some(uint8(RNG.VALUE.read().uint32 and 0xFF))
+      break
+  RNG.TASKS_STOP.TASKS_STOP(1)
+  RNG.EVENTS_VALRDY.write(0)
+
+proc stRunning(
+  self: var Awsm, sig: Signal, val: EventValue
+): HandlerReturn {.forbids: [PrivilegedModeEffect].}
+
+proc stInitializing(
+    self: var Awsm, sig: Signal, val: EventValue
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
+  ## Initial state: the krnl's SigSysInit runs this once at startup
+  case sig
+  of SigSysInit:
+    rngPub = registerData(rngByte)
+    subscribeData(addr rngAwsm, rngByte)
+    syscallSubscribe(addr rngAwsm, SigSysHeartbeat)
+    returnTransitioned(self, stRunning)
+  else:
+    returnSuper(self, top)
+
+proc stRunning(
+    self: var Awsm, sig: Signal, val: EventValue
+): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
+  case sig
+  of SigSysHeartbeat:
+    let randomByte = takeRandomByte()
+    if randomByte.isSome and rngPub.isSome:
+      rngPub.get.publishData(randomByte.get)
+    RetHandled
+  of SigSysDataUpdated:
+    case val
+    of rngByte.name:
+      let b = readData(rngByte)
+      case b.state
+      of DataStateAsync, DataStateSyncFresh:
+        debugRTTprintf(0, "rng byte %u\n", b.value)
+      of DataStateSyncStale:
+        debugRTTprintf(0, "rng byte %u (stale)\n", b.value)
+      of DataStateSyncTimedOut:
+        debugRTTprintf(0, "rng byte %u (timed out)\n", b.value)
+      of DataStateNone:
+        debugRTTprintf(0, "rng byte none\n")
+      RetHandled
+    else:
+      returnSuper(self, top)
+  else:
+    returnSuper(self, top)
+
+proc mainAwsmRng*(priority: ActrPriority) =
+  initAwsm(rngAwsm, "c2lora.demo.rng", 4, priority, stInitializing)
+  syscallRegisterActr(addr rngAwsm)

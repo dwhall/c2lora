@@ -27,3 +27,9 @@ func msgPoolCnfg*(): array[2, tuple[blockSz, blockCnt: int]] {.compileTime.} =
 func namespaceIgnoreCase*(): bool {.compileTime.} =
   ## Returns true if the project wants to ignore case in namespace hashing
   true
+
+func maxDataSz*(): int {.compileTime.} =
+  ## KRNL's largest data item, in bytes.  Publishing and reading copy an item
+  ## inside a syscall, at device ISR priority, so the largest item adds to
+  ## the worst-case interrupt latency.
+  32
