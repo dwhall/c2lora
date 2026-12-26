@@ -10,9 +10,7 @@ import awsms/[blinky, led_awsm, rng_awsm]
 # After every import: sizes the pool from every data item declared so far
 declareDataPool()
 
-var
-  k: Krnl
-  sysTmr: SysTimer
+var k: Krnl
 
 proc boot() =
   ## Initializations necessary for the bootloader
@@ -30,7 +28,7 @@ proc main() {.noreturn.} =
   boot()
   init()
   switchToRamVectorTable()
-  mainSysTimer(addr sysTmr, rtc1Timer, projTimerDeclList, projTimerPrescaler)
+  mainSysTimer(rtc1Timer, projTimerDeclList, projTimerPrescaler)
   mainAwsmBlinky(3)
   mainAwsmLed(4)
   mainAwsmRng(2)
