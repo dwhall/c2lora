@@ -32,9 +32,9 @@ proc stRunning(
   case sig
   of SigSysMsgRcvd:
     let msg = takeMsg(val)
-    case msg[LedMsg].kind
-    of SetLed:
-      setLed(msg[LedMsg].led, msg[LedMsg].state)
+    case msg[LedMsg]
+    of SetLed(led, state):
+      setLed(led, state)
       RetHandled
   else:
     returnSuper(self, top)
