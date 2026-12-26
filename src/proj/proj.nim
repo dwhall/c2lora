@@ -7,6 +7,10 @@ import armv7m/core
 
 type EventValue* = uint32
 
+func actrEventQueCap*(): int {.compileTime.} =
+  ## Returns the maximum number of events that can be queued for any actr.
+  8
+
 proc default_Handler() {.exportc, noconv.} =
   while true:
     when defined(arm):
