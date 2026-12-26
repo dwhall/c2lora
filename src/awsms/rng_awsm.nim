@@ -17,9 +17,14 @@ const
   ## A byte takes well under a millisecond; give up long after that
   rngSpinLimit = 100_000
 
-var
-  rngAwsm: Awsm
+# Info: the cost of RngAwsm compared to raw Awsm:
+# Size (debug build): .text grows by 80 B and .data by 28 B,
+# while .bss is unchanged. Some of that is probably the runtime
+# check on each RngAwsm(base) conversion.
+type RngAwsm = object of Awsm
   rngPub: Option[DataPublisher[uint8]]
+
+var rngAwsm: RngAwsm
 
 proc takeRandomByte(): Option[uint8] =
   ## A byte from the RNG, or none if it didn't produce one in time
@@ -33,30 +38,30 @@ proc takeRandomByte(): Option[uint8] =
   RNG.EVENTS_VALRDY.write(0)
 
 proc stRunning(
-  self: var Awsm, sig: Signal, val: EventValue
+  base: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].}
 
 proc stInitializing(
-    self: var Awsm, sig: Signal, val: EventValue
+    base: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   ## Initial state: the krnl's SigSysInit runs this once at startup
   case sig
   of SigSysInit:
-    rngPub = registerData(rngDataDecl)
+    RngAwsm(base).rngPub = registerData(rngDataDecl)
     subscribeData(addr rngAwsm, rngDataDecl)
     syscallSubscribe(addr rngAwsm, SigSysHeartbeat)
-    returnTransitioned(self, stRunning)
+    returnTransitioned(base, stRunning)
   else:
-    returnSuper(self, top)
+    returnSuper(base, top)
 
 proc stRunning(
-    self: var Awsm, sig: Signal, val: EventValue
+    base: var Awsm, sig: Signal, val: EventValue
 ): HandlerReturn {.forbids: [PrivilegedModeEffect].} =
   case sig
   of SigSysHeartbeat:
     let randomByte = takeRandomByte()
-    if randomByte.isSome and rngPub.isSome:
-      rngPub.get.publishData(randomByte.get)
+    if randomByte.isSome and RngAwsm(base).rngPub.isSome:
+      RngAwsm(base).rngPub.get.publishData(randomByte.get)
     RetHandled
   of SigSysDataUpdated:
     case val
@@ -73,9 +78,9 @@ proc stRunning(
         debugPrint("rng byte none\n")
       RetHandled
     else:
-      returnSuper(self, top)
+      returnSuper(base, top)
   else:
-    returnSuper(self, top)
+    returnSuper(base, top)
 
 proc mainAwsmRng*(priority: ActrPriority) =
   initAwsm(rngAwsm, "c2lora.demo.rng", 4, priority, stInitializing)
