@@ -42,8 +42,8 @@ proc stInitializing(
   ## Initial state: the krnl's SigSysInit runs this once at startup
   case sig
   of SigSysInit:
-    rngPub = registerData(rngByte)
-    subscribeData(addr rngAwsm, rngByte)
+    rngPub = registerData(rngDataDecl)
+    subscribeData(addr rngAwsm, rngDataDecl)
     syscallSubscribe(addr rngAwsm, SigSysHeartbeat)
     returnTransitioned(self, stRunning)
   else:
@@ -60,17 +60,17 @@ proc stRunning(
     RetHandled
   of SigSysDataUpdated:
     case val
-    of rngByte.name:
-      let b = readData(rngByte)
+    of rngDataDecl.name:
+      let b = readData(rngDataDecl)
       case b.state
       of DataStateAsync, DataStateSyncFresh:
-        debugRTTprintf(0, "rng byte %u\n", b.value)
+        debugPrint("rng byte " & $b.value & "\n")
       of DataStateSyncStale:
-        debugRTTprintf(0, "rng byte %u (stale)\n", b.value)
+        debugPrint("rng byte " & $b.value & " (stale)\n")
       of DataStateSyncTimedOut:
-        debugRTTprintf(0, "rng byte %u (timed out)\n", b.value)
+        debugPrint("rng byte " & $b.value & " (timed out)\n")
       of DataStateNone:
-        debugRTTprintf(0, "rng byte none\n")
+        debugPrint("rng byte none\n")
       RetHandled
     else:
       returnSuper(self, top)

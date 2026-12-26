@@ -7,4 +7,4 @@ import krnl_intf/dataplane
 
 const
   ## A random byte from the nRF52840's RNG; a new one every heartbeat
-  rngByte* = declareData("c2lora.rng.byte", uint8, SyncData(periodMs: 1000))
+  rngDataDecl* = declareData("c2lora.rng.byte", uint8, SyncData(periodMs: 1000))
