@@ -10,8 +10,6 @@ import awsms/[blinky, led_awsm, rng_awsm]
 # After every import: sizes the pool from every data item declared so far
 declareDataPool()
 
-var k: Krnl
-
 proc boot() =
   ## Initializations necessary for the bootloader
   bootPlat()
@@ -22,7 +20,7 @@ proc init() =
   ## Initializations necessary for the kernel
   initRTT() # project debug
   initPlat()
-  initKrnl(addr k)
+  initKrnl()
 
 proc main() {.noreturn.} =
   boot()
