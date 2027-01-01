@@ -16,7 +16,10 @@ type
       state*: bool
 
 proc sendMsgSetLed*(led: BspLed, state: bool) =
-  ## Sends the LED Awsm a message to turn `led` on or off
+  ## Sends the LED Awsm a message to turn `led` on or off.
+  ## Does nothing if there is no message memory; the kernel counts the error.
   var msg = allocMsg(LedMsg)
+  if msg.isEmpty:
+    return
   msg[LedMsg] = SetLed(led: led, state: state)
   sendMsg(ActrName(NS32(ledDottedName)), msg)
